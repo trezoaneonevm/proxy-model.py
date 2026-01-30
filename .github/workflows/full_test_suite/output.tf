@@ -1,5 +1,5 @@
 output "solana_ip" {
-  value = hcloud_server.solana.ipv4_address
+  value = hcloud_server.trezoa.ipv4_address
 }
 
 output "proxy_ip" {

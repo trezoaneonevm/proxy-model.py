@@ -53,7 +53,7 @@ data "template_file" "proxy_init" {
     branch              = "${var.branch}"
     proxy_model_commit  = "${var.proxy_model_commit}"
     proxy_image_tag     = "${var.proxy_image_tag}"
-    solana_ip           = hcloud_server.solana.network.*.ip[0]
+    solana_ip           = hcloud_server.trezoa.network.*.ip[0]
     neon_evm_commit     = "${var.neon_evm_commit}"
     faucet_model_commit = "${var.faucet_model_commit}"
     ci_pp_solana_url    = "${var.ci_pp_solana_url}"

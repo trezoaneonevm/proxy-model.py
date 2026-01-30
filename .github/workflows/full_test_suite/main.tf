@@ -33,7 +33,7 @@ resource "hcloud_server" "proxy" {
 
   provisioner "remote-exec" {
     inline = [
-      "echo '${hcloud_server.solana.network.*.ip[0]}' > /tmp/solana_host",
+      "echo '${hcloud_server.trezoa.network.*.ip[0]}' > /tmp/solana_host",
       "chmod a+x /tmp/proxy_init.sh",
       "sudo /tmp/proxy_init.sh"
     ]
@@ -51,12 +51,12 @@ resource "hcloud_server" "proxy" {
     purpose    = "ci-oz-full-tests"
   }
   depends_on = [
-    hcloud_server.solana
+    hcloud_server.trezoa
   ]
 }
 
-resource "hcloud_server" "solana" {
-  name        = "solana-${var.run_number}-${var.branch}"
+resource "hcloud_server" "trezoa" {
+  name        = "trezoa-${var.run_number}-${var.branch}"
   image       = data.hcloud_image.ci-image.id
   server_type = var.server_type
   location    = var.location
