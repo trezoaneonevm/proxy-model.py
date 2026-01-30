@@ -3,7 +3,7 @@
 .coverage.*
 .idea
 .vscode
-.project
+.trezoa
 .pydevproject
 .settings
 .mypy_cache

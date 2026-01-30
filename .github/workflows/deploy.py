@@ -321,18 +321,18 @@ def deploy_check(proxy_tag, neon_evm_tag, faucet_tag, head_ref_branch, github_re
     os.environ["REVISION"] = proxy_tag
     os.environ["NEON_EVM_COMMIT"] = neon_evm_tag
     os.environ["FAUCET_COMMIT"] = faucet_tag
-    project_name = proxy_tag
-    cleanup_docker(project_name)
+    trezoa_name = proxy_tag
+    cleanup_docker(trezoa_name)
 
     if not skip_pull:
         click.echo('pull docker images...')
-        out = docker_compose(f"-p {project_name} -f docker-compose/docker-compose-ci.yml pull")
+        out = docker_compose(f"-p {trezoa_name} -f docker-compose/docker-compose-ci.yml pull")
         click.echo(out)
     else:
         click.echo('skip pulling of docker images')
 
     try:
-        docker_compose(f"-p {project_name} -f docker-compose/docker-compose-ci.yml up -d")
+        docker_compose(f"-p {trezoa_name} -f docker-compose/docker-compose-ci.yml up -d")
     except:
         raise RuntimeError("Docker-compose failed to start")
 
@@ -341,37 +341,37 @@ def deploy_check(proxy_tag, neon_evm_tag, faucet_tag, head_ref_branch, github_re
     click.echo(f"Running containers: {containers}")
 
     for service_name in ['SOLANA', 'PROXY', 'FAUCET']:
-        wait_for_service(project_name, service_name)
+        wait_for_service(trezoa_name, service_name)
 
     if not skip_uniswap:
-        run_uniswap_test(project_name)
+        run_uniswap_test(trezoa_name)
 
     if test_files is None:
-        test_list = get_test_list(project_name)
+        test_list = get_test_list(trezoa_name)
     else:
         test_list = test_files.split(',')
 
     errors_count = 0
     for file in test_list:
-        errors_count += run_test(project_name, file)
+        errors_count += run_test(trezoa_name, file)
 
     if errors_count > 0:
         raise RuntimeError(f"Tests failed! Errors count: {errors_count}")
 
 
-def get_test_list(project_name):
+def get_test_list(trezoa_name):
     inst = docker_client.exec_create(
-        f"{project_name}_proxy_1", 'find . -type f -name "test_*.py" -printf "%f\n"')
+        f"{trezoa_name}_proxy_1", 'find . -type f -name "test_*.py" -printf "%f\n"')
     out = docker_client.exec_start(inst['Id'])
     test_list = out.decode('utf-8').strip().split('\n')
     return test_list
 
 
-def run_test(project_name, file_name):
+def run_test(trezoa_name, file_name):
     click.echo(f"Running {file_name} tests")
     env = {"TESTNAME": file_name}
     inst = docker_client.exec_create(
-        f"{project_name}_proxy_1", './proxy/deploy-test.sh', environment=env)
+        f"{trezoa_name}_proxy_1", './proxy/deploy-test.sh', environment=env)
     out, test_logs = docker_client.exec_start(inst['Id'], demux=True)
     test_logs = test_logs.decode('utf-8')
     click.echo(out)
@@ -405,10 +405,10 @@ def stop_containers(proxy_tag):
     cleanup_docker(proxy_tag)
 
 
-def cleanup_docker(project_name):
+def cleanup_docker(trezoa_name):
     click.echo(f"Cleanup docker-compose...")
 
-    docker_compose(f"-p {project_name} -f docker-compose/docker-compose-ci.yml down -t 1")
+    docker_compose(f"-p {trezoa_name} -f docker-compose/docker-compose-ci.yml down -t 1")
     click.echo(f"Cleanup docker-compose done.")
 
     click.echo(f"Removing temporary data volumes...")
@@ -417,8 +417,8 @@ def cleanup_docker(project_name):
     click.echo(f"Removing temporary data done.")
 
 
-def get_service_url(project_name: str, service_name: str):
-    inspect_out = docker_client.inspect_container(f"{project_name}_proxy_1")
+def get_service_url(trezoa_name: str, service_name: str):
+    inspect_out = docker_client.inspect_container(f"{trezoa_name}_proxy_1")
     env = inspect_out["Config"]["Env"]
     service_url = ""
     for item in env:
@@ -429,12 +429,12 @@ def get_service_url(project_name: str, service_name: str):
     return service_url
 
 
-def wait_for_service(project_name: str, service_name: str):
-    service_url = get_service_url(project_name, service_name)
+def wait_for_service(trezoa_name: str, service_name: str):
+    service_url = get_service_url(trezoa_name, service_name)
     service_info = urlparse(service_url)
     service_ip, service_port = service_info.hostname, service_info.port
 
-    command = f'docker exec {project_name}_proxy_1 nc -zvw1 {service_ip} {service_port}'
+    command = f'docker exec {trezoa_name}_proxy_1 nc -zvw1 {service_ip} {service_port}'
     timeout_sec = 120
     start_time = time.time()
     while True:
@@ -451,13 +451,13 @@ def wait_for_service(project_name: str, service_name: str):
         time.sleep(1)
 
 
-def run_uniswap_test(project_name):
+def run_uniswap_test(trezoa_name):
     faucet_name = 'FAUCET'
-    faucet_url = get_service_url(project_name, faucet_name)
+    faucet_url = get_service_url(trezoa_name, faucet_name)
     os.environ[f'{faucet_name}_URL'] = faucet_url
 
     docker_client.pull(UNISWAP_V2_CORE_IMAGE)
-    command = f'docker run --rm --network=container:{project_name}_proxy_1 -e {faucet_name}_URL \
+    command = f'docker run --rm --network=container:{trezoa_name}_proxy_1 -e {faucet_name}_URL \
         --entrypoint ./deploy-test.sh {UNISWAP_V2_CORE_IMAGE} all 2>&1'
     out = subprocess.run(command, shell=True)
     click.echo("return code: " + str(out.returncode))
