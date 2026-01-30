@@ -70,7 +70,7 @@ class BlockedTest(unittest.TestCase):
         cls.proxy = Proxy()
         cls.eth_account = cls.proxy.create_signer_account(SEED)
         cls.config = config = FakeConfig()
-        cls.solana = solana = SolClient(config)
+        cls.trezoa = trezoa = SolClient(config)
 
         print("\ntest_retry_on_blocked_accounts.py setUpClass")
 
@@ -82,7 +82,7 @@ class BlockedTest(unittest.TestCase):
             private_key=res_acct.secret(),
             res_id=365
         ))
-        OpResInit(config, solana).init_resource(resource)
+        OpResInit(config, trezoa).init_resource(resource)
 
         res_single_acct = wallet.get_acc()
         cls.resource_single = resource = OpResInfo.from_ident(OpResIdent(
@@ -90,7 +90,7 @@ class BlockedTest(unittest.TestCase):
             private_key=res_single_acct.secret(),
             res_id=366
         ))
-        OpResInit(config, solana).init_resource(resource)
+        OpResInit(config, trezoa).init_resource(resource)
 
         deployed_info = cls.proxy.compile_and_deploy_contract(cls.eth_account, TEST_RETRY_BLOCKED_365)
         cls.storage_contract = deployed_info.contract
@@ -133,11 +133,11 @@ class BlockedTest(unittest.TestCase):
             ]
         )
 
-        self.solana.send_tx(sol_tx, resource.signer)
+        self.trezoa.send_tx(sol_tx, resource.signer)
         return sol_tx
 
     def finish_blocker_transaction(self, sol_tx: SolLegacyTx, resource: OpResInfo):
-        return self.solana.send_tx(sol_tx, resource.signer)
+        return self.trezoa.send_tx(sol_tx, resource.signer)
 
     def test_blocked_iterative(self):
         print("\ntest_blocked_iterative")

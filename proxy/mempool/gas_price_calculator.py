@@ -15,12 +15,12 @@ LOG = logging.getLogger(__name__)
 
 
 class GasPriceCalculator:
-    _sol_price_symbol = 'Crypto.SOL/USD'
-    _neon_price_symbol = 'Crypto.NEON/USD'
+    _sol_price_symbol = 'Crypto.TRZ/USD'
+    _neon_price_symbol = 'Crypto.TREZOANEON/USD'
 
-    def __init__(self, config: Config, solana: SolInteractor) -> None:
+    def __init__(self, config: Config, trezoa: SolInteractor) -> None:
         self._config = config
-        self._pyth_network_client = PythNetworkClient(solana)
+        self._pyth_network_client = PythNetworkClient(trezoa)
         self._sol_price_usd: Optional[Decimal] = None
         self._neon_price_usd: Optional[Decimal] = None
         self._is_const_gas_price = True
@@ -95,16 +95,16 @@ class GasPriceCalculator:
         try:
             self._neon_price_usd = self._get_token_price(self._neon_price_symbol)
         except PythNetworkError as exc:
-            LOG.debug(f'Failed to retrieve NEON price: {str(exc)}')
+            LOG.debug(f'Failed to retrieve TREZOANEON price: {str(exc)}')
         except BaseException as exc:
-            LOG.error('Failed to retrieve NEON price', exc_info=exc)
+            LOG.error('Failed to retrieve TREZOANEON price', exc_info=exc)
 
         try:
             self._sol_price_usd = self._get_token_price(self._sol_price_symbol)
         except PythNetworkError as exc:
-            LOG.debug(f'Failed to retrieve SOL price: {str(exc)}')
+            LOG.debug(f'Failed to retrieve TRZ price: {str(exc)}')
         except BaseException as exc:
-            LOG.error('Failed to retrieve SOL price', exc_info=exc)
+            LOG.error('Failed to retrieve TRZ price', exc_info=exc)
 
     def _calc_gas_price_from_net(self) -> Optional[int]:
         if (self._sol_price_usd is None) or (self._neon_price_usd is None):

@@ -10,9 +10,9 @@ from .indexed_objects import NeonIndexedBlockInfo, NeonIndexedHolderInfo, NeonIn
 
 
 class StuckObjectValidator:
-    def __init__(self, config: Config, solana: SolInteractor):
+    def __init__(self, config: Config, trezoa: SolInteractor):
         self._config = config
-        self._solana = solana
+        self._solana = trezoa
         self._last_slot = 0
 
     def validate_block(self, neon_block: NeonIndexedBlockInfo) -> None:

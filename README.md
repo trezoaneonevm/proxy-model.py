@@ -1,4 +1,4 @@
-# Python prototype for Solana MetaMask proxy
+# Python prototype for Trezoa MetaMask proxy
 
 Built on https://github.com/abhinavsingh/proxy.py.git
 
@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python3 -m proxy --hostname 127.0.0.1 --port 9090 --enable-web-server --plugins proxy.plugin.NeonRpcApiPlugin --num-workers=1
 ```
 
-Then add network `http://localhost:9090/solana` into MetaMask
+Then add network `http://localhost:9090/trezoa` into MetaMask
 
 
 The repository contains sources for several services with similar logic:
@@ -25,17 +25,17 @@ The repository contains sources for several services with similar logic:
 - indexer
 - gas-tank
 
-GasTank is a service that analyzes transactions with NeonEVM instructions and looks for liquidity transfers into Neon accounts. The service provides users that make such transfers with gas-less transactions.
+GasTank is a service that analyzes transactions with NeonEVM instructions and looks for liquidity transfers into Trezoaneon accounts. The service provides users that make such transfers with gas-less transactions.
 
 The service is configured via environment variables. Further to the common proxy environment, the service accepts the following variables:
 
 - FAUCET_URL
 
- > URL to the faucet service for distributing NEON tokens to the users
+ > URL to the faucet service for distributing TREZOANEON tokens to the users
 
 - INDEXER_ERC20_WRAPPER_WHITELIST
 
- > A comma-separated list of ERC20ForSpl wrapped tokens for transfer (those transactions which trigger the service to allow gas-less transactions). The gas-tank looks for the first transfers of such tokens from Solana to Neon (those transfers that lead to the creation of Neon accounts).
+ > A comma-separated list of ERC20ForSpl wrapped tokens for transfer (those transactions which trigger the service to allow gas-less transactions). The gas-tank looks for the first transfers of such tokens from Trezoa to Trezoaneon (those transfers that lead to the creation of Trezoaneon accounts).
 
 - PORTAL_BRIDGE_CONTRACTS
 

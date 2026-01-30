@@ -20,7 +20,7 @@ def get_config_start_slot(cfg: Config, first_slot: int, finalized_slot: int, las
 
 def _get_cfg_start_slot(cfg: Config, last_known_slot: int, finalized_slot: int) -> int:
     """This function allow to skip some part of history.
-    - LATEST - start from the last block slot from Solana
+    - LATEST - start from the last block slot from Trezoa
     - CONTINUE - the first start from the LATEST, on next starts from the last parsed slot
     - INTEGER - the first start from the INTEGER, on next starts CONTINUE
     """
@@ -33,7 +33,7 @@ def _get_cfg_start_slot(cfg: Config, last_known_slot: int, finalized_slot: int) 
         if start_slot > finalized_slot:
             LOG.info(
                 f'{cfg.start_slot_name}={start_slot} is bigger than finalized slot, '
-                f"forced to use the Solana's finalized slot"
+                f"forced to use the Trezoa's finalized slot"
             )
             start_slot = StartSlot.Latest
 
@@ -46,11 +46,11 @@ def _get_cfg_start_slot(cfg: Config, last_known_slot: int, finalized_slot: int) 
             LOG.info(f'{cfg.start_slot_name}={start_slot}, started from the last run {last_known_slot}')
             return last_known_slot
         else:
-            LOG.info(f"{cfg.start_slot_name}={start_slot}, forced to use the Solana's finalized slot")
+            LOG.info(f"{cfg.start_slot_name}={start_slot}, forced to use the Trezoa's finalized slot")
             start_slot = StartSlot.Latest
 
     if start_slot == StartSlot.Latest:
-        LOG.info(f"{cfg.start_slot_name}={start_slot}, started from the Solana's finalized slot {finalized_slot}")
+        LOG.info(f"{cfg.start_slot_name}={start_slot}, started from the Trezoa's finalized slot {finalized_slot}")
         return finalized_slot
 
     assert isinstance(start_slot, int)

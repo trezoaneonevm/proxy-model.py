@@ -37,23 +37,23 @@ class InfoHandler:
         h.root_parser = parsers.add_parser(h.command)
         h.sub_parser = h.root_parser.add_subparsers(title='command', dest='subcommand', description='valid commands')
         h.holder_parser = h.sub_parser.add_parser('holder-accounts')
-        h.solana_pk_parser = h.sub_parser.add_parser('solana-private-keys')
-        h.neon_pk_parser = h.sub_parser.add_parser('neon-private-keys')
-        h.neon_parser = h.sub_parser.add_parser('neon-accounts')
-        h.solana_parser = h.sub_parser.add_parser('solana-accounts')
+        h.solana_pk_parser = h.sub_parser.add_parser('trezoa-private-keys')
+        h.neon_pk_parser = h.sub_parser.add_parser('trezoaneon-private-keys')
+        h.neon_parser = h.sub_parser.add_parser('trezoaneon-accounts')
+        h.solana_parser = h.sub_parser.add_parser('trezoa-accounts')
         h.full_parser = h.sub_parser.add_parser('full')
         return h
 
     def execute(self, args) -> None:
         if args.subcommand == 'holder-accounts':
             self._holder_accounts_info(args)
-        elif args.subcommand == 'solana-private-keys':
+        elif args.subcommand == 'trezoa-private-keys':
             self._solana_private_key_info(args)
-        elif args.subcommand == 'neon-private-keys':
+        elif args.subcommand == 'trezoaneon-private-keys':
             self._neon_private_key_info(args)
-        elif args.subcommand == 'neon-accounts':
+        elif args.subcommand == 'trezoaneon-accounts':
             self._neon_address_info(args)
-        elif args.subcommand == 'solana-accounts':
+        elif args.subcommand == 'trezoa-accounts':
             self._solana_accounts_info(args)
         elif args.subcommand == 'full' or args.subcommand is None:
             ret_js = self._all_info(args)
@@ -73,7 +73,7 @@ class InfoHandler:
             balance = Decimal(holder_info.lamports) / 1_000_000_000
             holder_address = str(op_res_info.holder_account)
             op_key = op_res_ident.public_key
-            print(f'{ holder_address }\t { op_key }:{ op_res_ident.res_id }\t { balance:,.9f} SOL')
+            print(f'{ holder_address }\t { op_key }:{ op_res_ident.res_id }\t { balance:,.9f} TRZ')
 
     @staticmethod
     def _solana_private_key_info(_) -> None:
@@ -106,9 +106,9 @@ class InfoHandler:
             balance = self._get_neon_balance(neon_acct)
             total_balance += balance
 
-            print(f'{ address }\t { str(sol_acct.pubkey()) }\t { balance:,.18f} NEON')
+            print(f'{ address }\t { str(sol_acct.pubkey()) }\t { balance:,.18f} TREZOANEON')
 
-        print(f'total_balance\t { total_balance:,.18f} NEON')
+        print(f'total_balance\t { total_balance:,.18f} TREZOANEON')
 
     def _solana_accounts_info(self, _) -> None:
         total_balance = Decimal(0)

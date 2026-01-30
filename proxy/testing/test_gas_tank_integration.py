@@ -5,15 +5,15 @@ from time import sleep
 from unittest import TestCase
 from typing import Dict, Any
 
-from solana.rpc.api import Client as RPCSolClient
-from solana.rpc.commitment import Confirmed as RPCSolConfirmed
+from trezoa.rpc.api import Client as RPCSolClient
+from trezoa.rpc.commitment import Confirmed as RPCSolConfirmed
 from solders.system_program import ID as SYS_PROGRAM_ID
 
-from spl.token.client import Token as SplToken
-from spl.token.constants import TOKEN_PROGRAM_ID
-import spl.token.instructions as SplTokenInstrutions
+from tpl.token.client import Token as SplToken
+from tpl.token.constants import TOKEN_PROGRAM_ID
+import tpl.token.instructions as SplTokenInstrutions
 
-from proxy.common_neon.metaplex import create_metadata_instruction_data, create_metadata_instruction
+from proxy.common_neon.trezoaplex import create_metadata_instruction_data, create_metadata_instruction
 from proxy.common_neon.solana_tx import SolAccountMeta, SolTxIx, SolAccount, SolPubKey
 from proxy.common_neon.neon_instruction import create_account_layout, NeonIxBuilder
 from proxy.common_neon.erc20_wrapper import ERC20Wrapper
@@ -40,19 +40,19 @@ class FakeConfig(Config):
 class TestGasTankIntegration(TestCase):
     proxy: Proxy
     admin: NeonLocalAccount
-    solana: SolClient
+    trezoa: SolClient
     config: Config
     mint_authority: SolAccount
     token: SplToken
     erc20_for_spl: ERC20Wrapper
-    solana: SolClient
+    trezoa: SolClient
 
     @classmethod
     def setUpClass(cls):
         cls.proxy = Proxy()
         cls.admin = cls.proxy.create_signer_account('neonlabsorg/proxy-model.py/issues/344/admin20')
         cls.config = FakeConfig()
-        cls.solana = SolClient(cls.config)
+        cls.trezoa = SolClient(cls.config)
         cls.create_token_mint()
         cls.deploy_erc20_for_spl()
         cls.acc_num = 0
@@ -66,10 +66,10 @@ class TestGasTankIntegration(TestCase):
             d = json.load(f)
         cls.mint_authority = SolAccount.from_bytes(bytes(d))
         print('Account: ', cls.mint_authority.pubkey())
-        cls.solana.request_airdrop(cls.mint_authority.pubkey(), 1000_000_000_000)
+        cls.trezoa.request_airdrop(cls.mint_authority.pubkey(), 1000_000_000_000)
         for i in range(20):
             sleep(1)
-            balance = cls.solana.get_sol_balance(cls.mint_authority.pubkey())
+            balance = cls.trezoa.get_sol_balance(cls.mint_authority.pubkey())
             if balance == 0:
                 continue
 
@@ -82,7 +82,7 @@ class TestGasTankIntegration(TestCase):
         )
         print(
             'create_token_mint mint, SolanaAccount: ',
-            cls.solana.get_account_info(cls.mint_authority.pubkey())
+            cls.trezoa.get_account_info(cls.mint_authority.pubkey())
         )
 
         print(f'Created new token mint: {cls.token.pubkey}')
@@ -100,7 +100,7 @@ class TestGasTankIntegration(TestCase):
                 )
             ]
         )
-        cls.solana.send_tx(tx, cls.mint_authority)
+        cls.trezoa.send_tx(tx, cls.mint_authority)
 
     @classmethod
     def deploy_erc20_for_spl(cls):
@@ -129,8 +129,8 @@ class TestGasTankIntegration(TestCase):
 
     def create_sol_account(self):
         account = SolAccount()
-        print(f"New solana account created: {account.pubkey()}. Airdropping SOL...")
-        self.solana.request_airdrop(account.pubkey(), 1000_000_000_000)
+        print(f"New trezoa account created: {account.pubkey()}. Airdropping TRZ...")
+        self.trezoa.request_airdrop(account.pubkey(), 1000_000_000_000)
         return account
 
     def create_token_account(self, owner: SolPubKey, mint_amount: int):
@@ -142,7 +142,7 @@ class TestGasTankIntegration(TestCase):
     def create_eth_account(self):
         self.acc_num += 1
         account = self.proxy.create_account(f'neonlabsorg/proxy-model.py/issues/344/eth_account{self.acc_num}')
-        print(f"NEON account created: {account.address}")
+        print(f"TREZOANEON account created: {account.address}")
         return account
 
     def build_tx(self, name: str, ix_list) -> SolLegacyTx:
@@ -155,7 +155,7 @@ class TestGasTankIntegration(TestCase):
         )
 
     def neon_gas_price_impl(self, param: Dict[str, Any]) -> int:
-        gas_price = self.proxy.web3.neon.neon_gasPrice(param)
+        gas_price = self.proxy.web3.trezoaneon.neon_gasPrice(param)
         return int(gas_price.gas_price[2:], 16)
 
     def neon_gas_price(self, account: str) -> int:
@@ -191,7 +191,7 @@ class TestGasTankIntegration(TestCase):
         to_neon_acct = self.create_eth_account()
 
         print(f'        OWNER {from_owner.pubkey()}')
-        print(f'            SPL TOKEN ACC {from_spl_token_acc}')
+        print(f'            TPL TOKEN ACC {from_spl_token_acc}')
 
         self.assertEqual(self.erc20_for_spl.get_balance(from_spl_token_acc), mint_amount)
         self.assertEqual(self.erc20_for_spl.get_balance(to_neon_acct.address), 0)
@@ -220,7 +220,7 @@ class TestGasTankIntegration(TestCase):
             ]
         )
 
-        self.solana.send_tx(tx, from_owner)
+        self.trezoa.send_tx(tx, from_owner)
 
         self.assertEqual(self.erc20_for_spl.get_balance(from_spl_token_acc), mint_amount - transfer_amount)
         self.assertEqual(self.erc20_for_spl.get_balance(to_neon_acct.address), transfer_amount)
@@ -255,7 +255,7 @@ class TestGasTankIntegration(TestCase):
                 self.create_account_instruction(signer_acct.address, from_owner.pubkey()),
             ]
         )
-        self.solana.send_tx(tx, from_owner)
+        self.trezoa.send_tx(tx, from_owner)
 
         transfer_amount1 = 123456
         transfer_amount2 = 654321
@@ -290,7 +290,7 @@ class TestGasTankIntegration(TestCase):
                 ).make_tx_exec_from_data_ix()
             ]
         )
-        self.solana.send_tx(tx, from_owner)
+        self.trezoa.send_tx(tx, from_owner)
 
         self.assertEqual(
             self.erc20_for_spl.get_balance(from_spl_token_acct),
@@ -330,7 +330,7 @@ class TestGasTankIntegration(TestCase):
         self.assertEqual(self.erc20_for_spl.get_balance(from_spl_token_acc), mint_amount)
         # Destination-acc ERC20-Token balance is 0
         self.assertEqual(self.erc20_for_spl.get_balance(to_neon_acct.address), 0)
-        # Destination-acc Neon balance is initial
+        # Destination-acc Trezoaneon balance is initial
         self.assertEqual(self.proxy.conn.get_balance(to_neon_acct.address), initial_balance * 10**18)
 
         transfer_amount = 123456
@@ -356,7 +356,7 @@ class TestGasTankIntegration(TestCase):
             ]
         )
 
-        self.solana.send_tx(tx, from_owner)
+        self.trezoa.send_tx(tx, from_owner)
 
         wait_time = 0
         while wait_time < MAX_ZERO_GAS_PRICE_WAIT_TIME:
@@ -405,7 +405,7 @@ class TestGasTankIntegration(TestCase):
                 ).make_tx_exec_from_data_ix()
             ]
         )
-        self.solana.send_tx(tx, from_owner, skip_preflight=True)
+        self.trezoa.send_tx(tx, from_owner, skip_preflight=True)
 
         self.assertEqual(self.erc20_for_spl.get_balance(from_spl_token_acc), mint_amount)
         self.assertEqual(self.erc20_for_spl.get_balance(to_neon_acct.address), 0)

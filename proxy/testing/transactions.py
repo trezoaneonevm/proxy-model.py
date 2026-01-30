@@ -10,7 +10,7 @@ neon_pass_gas_less_amount = 123456
 neon_pass_claim_to_ix_data = 'TjDbbsDNCryDtGGYA4MXa9pT7et6FgLvJPdf4ezz3twpbTrexM1HrC3QrKR1yNMYYizyEZNcYhXoLyzDbdpZGwCqPPrYsUMWgg4diCW6mbxXUzbyVwbMERRhADEY4rAqBAutTXaPq3BZxMVLRvffkSZGrZLTp3STFfmBVX8ZTZpks7b2iKsVqFuHAkxNtHpD8UWAhuptGzpheHyEybzKFDrn1bi1YL6zs6eRqB1VCv64tR1D52pzQ4WZWLt8VebjcbeYdQUeKihW4TsyMN825kJHJ'
 
 
-# The Solana transaction for simple case gas-less tx
+# The Trezoa transaction for simple case gas-less tx
 neon_pass_tx = {
     "blockTime": 1675239756,
     "meta": {

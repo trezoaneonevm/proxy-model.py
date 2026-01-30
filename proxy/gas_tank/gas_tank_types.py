@@ -30,10 +30,10 @@ class GasTankTxInfo(NeonIndexedTxInfo):
                        operator: str, holder: str, iter_blocked_account: Iterator[str]) -> Optional[GasTankTxInfo]:
         neon_tx = NeonTxInfo.from_sig_data(message)
         if neon_tx.error:
-            LOG.warning(f'Neon tx rlp error "{neon_tx.error}"')
+            LOG.warning(f'Trezoaneon tx rlp error "{neon_tx.error}"')
             return None
         if neon_tx_sig != neon_tx.sig:
-            LOG.warning(f'Neon tx hash {neon_tx.sig} != {neon_tx_sig}')
+            LOG.warning(f'Trezoaneon tx hash {neon_tx.sig} != {neon_tx_sig}')
             return None
 
         blocked_account_list = list(iter_blocked_account)

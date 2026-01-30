@@ -22,9 +22,9 @@ LOG = logging.getLogger(__name__)
 class AltIxCollector:
     _block_step_cnt = 32
 
-    def __init__(self, config: Config, solana: SolInteractor):
+    def __init__(self, config: Config, trezoa: SolInteractor):
         self._config = config
-        self._solana = solana
+        self._solana = trezoa
         self._next_check_slot = self._block_step_cnt
 
     @cached_property
@@ -77,8 +77,8 @@ class AltIxCollector:
 
 
 class AltIxListDecoder:
-    def __init__(self, solana: SolInteractor, alt_info: NeonIndexedAltInfo):
-        self._solana = solana
+    def __init__(self, trezoa: SolInteractor, alt_info: NeonIndexedAltInfo):
+        self._solana = trezoa
         self._alt_info = alt_info
         self._tx_receipt_list: List[Dict[str, Any]] = list()
         self.is_done = False
@@ -118,7 +118,7 @@ class AltIxListDecoder:
             ix_data = ix_meta.ix_data
             ix_code = int.from_bytes(ix_data[:4], 'little')
         except BaseException as exc:
-            LOG.warning(f'failed to decode ALT instruction data in Solana ix {str(ix_meta)}', exc_info=exc)
+            LOG.warning(f'failed to decode ALT instruction data in Trezoa ix {str(ix_meta)}', exc_info=exc)
             return
 
         if ix_code == AltIxCode.Freeze:

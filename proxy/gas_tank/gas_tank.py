@@ -65,12 +65,12 @@ class GasTank:
 
     def add_sol_tx_analyzer(self, sol_tx_analyzer: GasTankSolTxAnalyzer) -> None:
         if sol_tx_analyzer.name in self._sol_tx_analyzer_dict:
-            raise RuntimeError(f'Analyzer {sol_tx_analyzer.name} is already specified to analyze Solana txs')
+            raise RuntimeError(f'Analyzer {sol_tx_analyzer.name} is already specified to analyze Trezoa txs')
         self._sol_tx_analyzer_dict[sol_tx_analyzer.name] = sol_tx_analyzer
 
     def add_neon_tx_analyzer(self, address: Union[NeonAddress, bool], neon_tx_analyzer: GasTankNeonTxAnalyzer) -> None:
         if address in self._neon_tx_analyzer_dict:
-            raise RuntimeError(f'Address {neon_tx_analyzer.name} is already specified to analyze Neon txs')
+            raise RuntimeError(f'Address {neon_tx_analyzer.name} is already specified to analyze Trezoaneon txs')
 
         self._neon_tx_analyzer_dict[address] = neon_tx_analyzer
 
@@ -122,7 +122,7 @@ class GasTank:
 
         holder = self._neon_holder_dict.get(key.value, None)
         if holder is None:
-            LOG.debug(f'new NEON tx {key}: {str(chunk)}')
+            LOG.debug(f'new TREZOANEON tx {key}: {str(chunk)}')
             holder = NeonIndexedHolderInfo(key)
             self._neon_holder_dict[key.value] = holder
 
@@ -162,7 +162,7 @@ class GasTank:
 
     def _process_call_raw_tx(self, sol_neon_ix: SolNeonIxReceiptInfo) -> None:
         if len(sol_neon_ix.ix_data) < 6:
-            LOG.warning('no enough data to get Neon tx')
+            LOG.warning('no enough data to get Trezoaneon tx')
             return
 
         tx_info = GasTankTxInfo.create_tx_info(
@@ -186,7 +186,7 @@ class GasTank:
         if tx_info is None:
             first_blocked_account = 6
             if len(sol_neon_ix.ix_data) < 14 or sol_neon_ix.account_cnt < first_blocked_account + 1:
-                LOG.warning('no enough data or accounts to get Neon tx')
+                LOG.warning('no enough data or accounts to get Trezoaneon tx')
                 return
 
             tx_info = GasTankTxInfo.create_tx_info(
@@ -226,7 +226,7 @@ class GasTank:
             tx_info = self._neon_processed_tx_dict.pop(k)
             self._process_neon_tx(tx_info)
 
-    # Method to process Solana transactions and extract NeonEVM transaction from the contract instructions.
+    # Method to process Trezoa transactions and extract NeonEVM transaction from the contract instructions.
     # For large NeonEVM transaction that passing to contract via account data, this method extracts and
     # combines chunk of data from different HolderWrite instructions. At any time `neon_large_tx`
     # dictionary contains actual NeonEVM transactions written into the holder accounts. The stored account
@@ -328,7 +328,7 @@ class GasTank:
                 latest_value_dict={
                     'Latest slot': self._last_block_slot,
                     'Latest processed slot': self._latest_gas_tank_slot,
-                    'Solana finalized slot': self._sol_tx_collector.last_block_slot
+                    'Trezoa finalized slot': self._sol_tx_collector.last_block_slot
                 }
             )
 

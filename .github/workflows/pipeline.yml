@@ -128,7 +128,7 @@ jobs:
           elif [[ "${{ github.head_ref }}" != "" ]]; then # pr to feature branch
             tag=${{ github.head_ref }}
 
-          elif [[ "${{ github.ref }}" =~ "refs/heads".+ ]] ; then # triggered by neon evm workflow
+          elif [[ "${{ github.ref }}" =~ "refs/heads".+ ]] ; then # triggered by trezoaneon evm workflow
             tag=${GITHUB_REF/refs\/heads\//}
 
           else
@@ -259,7 +259,7 @@ jobs:
           -e NETWORK_ID=111 \
           -e FAUCET_URL="http://${{env.PROXY_IP}}:3333/request_neon" \
           -e SOLANA_URL="http://${{env.SOLANA_IP}}:8899" \
-          -e PROXY_URL="http://${{env.PROXY_IP}}:9090/solana" \
+          -e PROXY_URL="http://${{env.PROXY_IP}}:9090/trezoa" \
           -e NETWORK_NAME=${{env.NETWORK_NAME}} \
           -d --name=${{ env.CONTAINER }} ${{ env.NEON_TEST_IMAGE }} /bin/bash
       - name: Run OpenZeppelin tests
@@ -277,8 +277,8 @@ jobs:
       - name: "Archive report"
         if: always()
         run: |
-          docker exec -i ${{ env.CONTAINER }} tar -czvf ./allure-results.tar.gz /opt/neon-tests/allure-results
-          docker cp ${{ env.CONTAINER }}:/opt/neon-tests/allure-results.tar.gz ./
+          docker exec -i ${{ env.CONTAINER }} tar -czvf ./allure-results.tar.gz /opt/trezoaneon-tests/allure-results
+          docker cp ${{ env.CONTAINER }}:/opt/trezoaneon-tests/allure-results.tar.gz ./
       - uses: actions/upload-artifact@v3
         if: always()
         with:

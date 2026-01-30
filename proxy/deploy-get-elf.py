@@ -6,7 +6,7 @@ import subprocess
 solana_url = os.environ.get("SOLANA_URL")
 evm_loader = os.environ.get("EVM_LOADER")
 
-result = subprocess.run(f'neon-cli --commitment confirmed --url "{solana_url}" --evm_loader "{evm_loader}" neon-elf-params', shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8')
+result = subprocess.run(f'trezoaneon-cli --commitment confirmed --url "{solana_url}" --evm_loader "{evm_loader}" trezoaneon-elf-params', shell=True, stdout=subprocess.PIPE).stdout.decode('utf-8')
 
 envs = json.loads(result)["value"]
 

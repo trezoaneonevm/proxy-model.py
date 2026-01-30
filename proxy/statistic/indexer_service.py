@@ -16,19 +16,19 @@ class IndexerStatService(StatService, IHealthStatService):
 
     def _init_metric_list(self):
         self._metr_tx_count = Counter(
-            'tx_count', 'Number of completed Neon transactions (independent on status)',
+            'tx_count', 'Number of completed Trezoaneon transactions (independent on status)',
             registry=self._registry
         )
         self._metr_tx_op_count = Counter(
-            'tx_op_count', 'Number of completed Neon transactions (independent on status)',
+            'tx_op_count', 'Number of completed Trezoaneon transactions (independent on status)',
             registry=self._registry
         )
         self._metr_tx_canceled = Counter(
-            'tx_canceled', 'Number of canceled Neon txs',
+            'tx_canceled', 'Number of canceled Trezoaneon txs',
             registry=self._registry
         )
         self._metr_tx_op_canceled = Counter(
-            'tx_op_canceled', 'Number of Neon txs canceled by Operator',
+            'tx_op_canceled', 'Number of Trezoaneon txs canceled by Operator',
             registry=self._registry
         )
         self._metr_tx_sol_spent = Counter(
@@ -58,7 +58,7 @@ class IndexerStatService(StatService, IHealthStatService):
         )
 
         self._metr_tx_sol_tx_per_neon_tx = Histogram(
-            'tx_sol_per_neon_tx', 'Number of solana txs within by type(single|iter|holder)',
+            'tx_sol_per_neon_tx', 'Number of trezoa txs within by type(single|iter|holder)',
             registry=self._registry
         )
         self._metr_tx_bpf_per_iter = Histogram(
@@ -66,7 +66,7 @@ class IndexerStatService(StatService, IHealthStatService):
             registry=self._registry
         )
         self._metr_tx_step_per_iter = Histogram(
-            'tx_step_per_iter', 'Number of NEON EVM steps per iteration by type(single|iter|holder)',
+            'tx_step_per_iter', 'Number of TREZOANEON EVM steps per iteration by type(single|iter|holder)',
             registry=self._registry
         )
 
@@ -104,11 +104,11 @@ class IndexerStatService(StatService, IHealthStatService):
             registry=self._registry
         )
         self._metr_solana_rpc_health = Gauge(
-            'solana_rpc_health', 'Status of RPC connection to Solana',
+            'solana_rpc_health', 'Status of RPC connection to Trezoa',
             registry=self._registry
         )
         self._metr_solana_node_health = Gauge(
-            'solana_node_health', 'Status from Solana Node',
+            'solana_node_health', 'Status from Trezoa Node',
             registry=self._registry
         )
 

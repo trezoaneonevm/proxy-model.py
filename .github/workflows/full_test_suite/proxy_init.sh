@@ -37,8 +37,8 @@ cat > docker-compose-ci.override.yml <<EOF
 version: "3"
 
 services:
-  solana:
-    container_name: solana
+  trezoa:
+    container_name: trezoa
     healthcheck:
       test: [ CMD-SHELL, "/echo done" ]
     entrypoint: "/usr/bin/sleep 10000"
@@ -81,7 +81,7 @@ EOF
 
 
 # Get list of services
-SERVICES=$(docker-compose -f docker-compose-ci.yml -f docker-compose-ci.override.yml config --services | grep -vP "solana|gas_tank|neon_test_invoke_program_loader")
+SERVICES=$(docker-compose -f docker-compose-ci.yml -f docker-compose-ci.override.yml config --services | grep -vP "trezoa|gas_tank|neon_test_invoke_program_loader")
 
 # Pull latest versions
 docker-compose -f docker-compose-ci.yml -f docker-compose-ci.override.yml pull $SERVICES
@@ -114,17 +114,17 @@ function wait_service() {
   done;
 }
 
-# Check if Solana is available
+# Check if Trezoa is available
 SOLANA_DATA='{"jsonrpc":"2.0","id":1,"method":"getHealth"}'
 SOLANA_RESULT='"ok"'
-wait_service "solana" $SOLANA_URL $SOLANA_DATA $SOLANA_RESULT
+wait_service "trezoa" $SOLANA_URL $SOLANA_DATA $SOLANA_RESULT
 
 # Up all services
 docker-compose -f docker-compose-ci.yml -f docker-compose-ci.override.yml up -d $SERVICES
 
 
 # Check if Proxy is available
-PROXY_URL="http://localhost:9090/solana"
+PROXY_URL="http://localhost:9090/trezoa"
 PROXY_DATA='{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
 PROXY_RESULT='"result"'
 wait_service "proxy" $PROXY_URL $PROXY_DATA $PROXY_RESULT

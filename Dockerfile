@@ -1,7 +1,7 @@
 ARG NEON_EVM_COMMIT
 ARG DOCKERHUB_ORG_NAME
 
-FROM ${DOCKERHUB_ORG_NAME}/evm_loader:${NEON_EVM_COMMIT} AS spl
+FROM ${DOCKERHUB_ORG_NAME}/evm_loader:${NEON_EVM_COMMIT} AS tpl
 FROM ${DOCKERHUB_ORG_NAME}/neon_test_invoke_program:develop AS neon_test_invoke_program
 
 FROM ubuntu:20.04
@@ -32,37 +32,37 @@ RUN apt-get update && \
     apt-get remove -y git && \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=spl \
-    /opt/solana/bin/solana \
-    /opt/solana/bin/solana-keygen \
+COPY --from=tpl \
+    /opt/trezoa/bin/trezoa \
+    /opt/trezoa/bin/trezoa-keygen \
     /cli/bin/
 
-COPY --from=spl \
-    /opt/spl-token \
+COPY --from=tpl \
+    /opt/tpl-token \
     /opt/create-test-accounts.sh \
-    /opt/neon-cli \
+    /opt/trezoaneon-cli \
     /opt/evm_loader-keypair.json \
-    /spl/bin/
-RUN chmod +x /spl/bin/create-test-accounts.sh
+    /tpl/bin/
+RUN chmod +x /tpl/bin/create-test-accounts.sh
 
 # TODO: rename
-COPY --from=spl /opt/neon-api /spl/bin/neon-core-api
+COPY --from=tpl /opt/trezoaneon-api /tpl/bin/trezoaneon-core-api
 
-COPY --from=spl \
+COPY --from=tpl \
     /opt/solidity/ \
     /opt/contracts/
 
 COPY --from=neon_test_invoke_program \
     /opt/neon_test_invoke_program-keypair.json \
-    /spl/bin/
+    /tpl/bin/
 
-COPY proxy/operator-keypairs/id.json /root/.config/solana/
+COPY proxy/operator-keypairs/id.json /root/.config/trezoa/
 
 COPY . /opt
 ARG PROXY_REVISION
 RUN sed -i 's/NEON_PROXY_REVISION_TO_BE_REPLACED/'"$PROXY_REVISION"'/g' /opt/proxy/neon_rpc_api_model/neon_rpc_api_worker.py
 
-ENV PATH /venv/bin:/cli/bin/:/spl/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ENV PATH /venv/bin:/cli/bin/:/tpl/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ENV CONFIG="devnet"
 
 EXPOSE 9090/tcp

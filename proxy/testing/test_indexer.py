@@ -74,7 +74,7 @@ class FakeConfig(Config):
 class CompleteTest(unittest.TestCase):
     proxy: Proxy
     config: FakeConfig
-    solana: SolClient
+    trezoa: SolClient
     eth_account: NeonLocalAccount
     eth_account_invoked: NeonLocalAccount
     eth_account_getter: NeonLocalAccount
@@ -95,7 +95,7 @@ class CompleteTest(unittest.TestCase):
         cls.eth_account_invoked = cls.proxy.create_signer_account(SEED_INVOKED)
         cls.eth_account_getter = cls.proxy.create_signer_account(SEED_GETTER)
 
-        cls.solana = SolClient(cls.config)
+        cls.trezoa = SolClient(cls.config)
 
         print(f"proxy_program: {proxy_program}")
 
@@ -137,7 +137,7 @@ class CompleteTest(unittest.TestCase):
             private_key=cls.signer.secret(),
             res_id=int.from_bytes(raw_tx[:8], byteorder="little")
         ))
-        OpResInit(cls.config, cls.solana).init_resource(resource)
+        OpResInit(cls.config, cls.trezoa).init_resource(resource)
 
         neon_ix_builder = NeonIxBuilder(resource.public_key)
         neon_ix_builder.init_operator_neon(NeonAddress.from_private_key(resource.secret_key))
@@ -178,7 +178,7 @@ class CompleteTest(unittest.TestCase):
                 neon_ix_builder.make_tx_step_from_data_ix(10, 1)
             ]
         )
-        cls.solana.send_tx(tx, signer)
+        cls.trezoa.send_tx(tx, signer)
 
     @classmethod
     def create_invoked_transaction(cls):
@@ -219,7 +219,7 @@ class CompleteTest(unittest.TestCase):
             ]
         )
 
-        cls.solana.send_tx(tx, signer)
+        cls.trezoa.send_tx(tx, signer)
 
     @classmethod
     def create_invoked_transaction_combined(cls):
@@ -260,7 +260,7 @@ class CompleteTest(unittest.TestCase):
             ]
         )
 
-        cls.solana.send_tx(tx, signer)
+        cls.trezoa.send_tx(tx, signer)
 
     @classmethod
     def create_two_calls_in_transaction(cls):
@@ -303,7 +303,7 @@ class CompleteTest(unittest.TestCase):
             ]
         )
 
-        cls.solana.send_tx(tx, signer)
+        cls.trezoa.send_tx(tx, signer)
 
     # @unittest.skip("a.i.")
     def test_01_completed(self):

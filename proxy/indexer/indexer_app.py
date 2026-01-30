@@ -59,9 +59,9 @@ class NeonIndexerApp:
         db.drop_not_finalized_history()
 
     def _init_slot_range(self, constants_db: ConstantsDB) -> None:
-        solana = SolInteractor(self._config)
+        trezoa = SolInteractor(self._config)
 
-        block_finder = SolFirstBlockFinder(solana)
+        block_finder = SolFirstBlockFinder(trezoa)
         self._finalized_slot = finalized_slot = block_finder.finalized_slot
         self._first_slot = first_slot = block_finder.find_slot()
         self._last_known_slot = last_known_slot = constants_db.get(IndexerDB.base_min_used_slot_name, 0)
@@ -77,7 +77,7 @@ class NeonIndexerApp:
 
     def _get_reindex_stop_on_finalized_slot(self, constants_db: ConstantsDB) -> int:
         """If it is the first start with disabling indexing,
-        then collect information about blocks in the Solana
+        then collect information about blocks in the Trezoa
         """
         finalized_slot = constants_db.get(IndexerDB.finalized_slot_name, 0)
         if finalized_slot != 0:
@@ -173,7 +173,7 @@ class NeonIndexerApp:
         Check that the number of ranges is not exceeded.
         """
 
-        solana = SolInteractor(self._config)
+        trezoa = SolInteractor(self._config)
 
         start_slot = max(self._reindex_start_slot, self._first_slot)
         if len(db_list):
@@ -191,7 +191,7 @@ class NeonIndexerApp:
             # For example: CONTINUE:213456789
             ident = ':'.join([self._reindex_ident, str(start_slot)])
             stop_slot = min(start_slot + range_len, self._reindex_stop_slot)
-            start_slot = SolNotEmptyBlockFinder(solana, start_slot, self._finalized_slot).find_slot()
+            start_slot = SolNotEmptyBlockFinder(trezoa, start_slot, self._finalized_slot).find_slot()
             db = IndexerDB.from_range(self._config, DBConnection(self._config), start_slot, ident, stop_slot)
             new_db_list.append(db)
             start_slot = stop_slot
@@ -227,7 +227,7 @@ class NeonIndexerApp:
                 LOG.error(f'{self._config.reindex_start_slot_name}={reindex_ident} is too big, skip reindexing...')
                 return None, ''
 
-            # start from the slot which Solana knows
+            # start from the slot which Trezoa knows
             start_slot = reindex_ident
             reindex_ident = str(start_slot)
 
@@ -250,7 +250,7 @@ class NeonIndexerApp:
                 return None, ''
 
             # self._last_known_slot = 0 - it happens if it is the first start
-            # and the ReIndexer cannot start from the slot which Solana doesn't know
+            # and the ReIndexer cannot start from the slot which Trezoa doesn't know
             start_slot = max(self._first_slot, (self._last_known_slot or self._finalized_slot))
 
             LOG.info(

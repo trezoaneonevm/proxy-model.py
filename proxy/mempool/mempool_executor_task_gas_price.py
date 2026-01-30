@@ -29,8 +29,8 @@ class MPExecutorGasPriceTask(MPExecutorBaseTask):
         return now
 
     def calc_gas_price(self, mp_req: MPGasPriceRequest) -> Optional[MPGasPriceResult]:
-        solana = SolInteractor(self._config, self._config.random_pyth_solana_url)
-        gas_price_calc = GasPriceCalculator(self._config, solana)
+        trezoa = SolInteractor(self._config, self._config.random_pyth_solana_url)
+        gas_price_calc = GasPriceCalculator(self._config, trezoa)
         gas_price_calc.set_price_account(mp_req.sol_price_account, mp_req.neon_price_account)
 
         last_update_mapping_sec = self._update_gas_price_mapping(gas_price_calc, mp_req.last_update_mapping_sec)

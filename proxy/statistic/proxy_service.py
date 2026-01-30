@@ -153,7 +153,7 @@ class ProxyStatService(StatService, IHealthStatService):
             registry=self._registry
         )
         self._metr_usd_price_neon = Gauge(
-            'usd_price_neon', 'Neon Price USD',
+            'usd_price_neon', 'Trezoaneon Price USD',
             registry=self._registry
         )
         self._metr_db_health = Gauge(
@@ -161,11 +161,11 @@ class ProxyStatService(StatService, IHealthStatService):
             registry=self._registry
         )
         self._metr_solana_rpc_health = Gauge(
-            'solana_rpc_health', 'Status of RPC connection to Solana',
+            'solana_rpc_health', 'Status of RPC connection to Trezoa',
             registry=self._registry
         )
         self._metr_solana_node_health = Gauge(
-            'solana_node_health', 'Status from Solana Node',
+            'solana_node_health', 'Status from Trezoa Node',
             registry=self._registry
         )
 

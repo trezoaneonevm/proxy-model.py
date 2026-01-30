@@ -50,7 +50,7 @@ class Proxy:
     _CONTRACT_TYPE = Type[web3_eth.Contract]
 
     def __init__(self):
-        proxy_url = os.environ.get('PROXY_URL', 'http://localhost:9090/solana')
+        proxy_url = os.environ.get('PROXY_URL', 'http://localhost:9090/trezoa')
         self._web3 = NeonWeb3(Web3.HTTPProvider(proxy_url))
         self._proxy = self._web3.eth
         self._proxy.set_gas_price_strategy(self._get_gas_price)
@@ -171,20 +171,20 @@ class SolClient(SolInteractor):
         tx.recent_block_hash = recent_resp.block_hash
         tx.sign(signer)
         now = time.time()
-        print(f'-> {now} send solana tx {tx.name}: {tx.sig}')
+        print(f'-> {now} send trezoa tx {tx.name}: {tx.sig}')
         sent_resp = self.send_tx_list([tx], skip_preflight=skip_preflight)[0]
         if sent_resp.result is None:
             print(f'-> fail to send tx: {sent_resp.error}')
             return None
 
         tx_sig = sent_resp.result
-        print(f'-> success send solana tx {tx.name}: {tx_sig}')
+        print(f'-> success send trezoa tx {tx.name}: {tx_sig}')
 
         confirm_timeout_sec = MIN_FINALIZE_SEC
         self.check_confirm_of_tx_sig_list([tx_sig], SolCommit.Confirmed, confirm_timeout_sec)
 
         tx_receipt = self.get_tx_receipt_list([tx_sig], SolCommit.Confirmed)
-        print(f'-> solana receipt: {tx_receipt}')
+        print(f'-> trezoa receipt: {tx_receipt}')
 
         return SolSig.from_string(tx_sig)
 

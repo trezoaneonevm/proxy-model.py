@@ -55,7 +55,7 @@ def unpack(layout_descriptor: Dict[str, Any],
             f'start_idx = {start_idx}, stop_idx = {stop_idx}'
         )
 
-    if field['format'] == 'acc':  # special case for Solana account address
+    if field['format'] == 'acc':  # special case for Trezoa account address
         return SolPubKey.from_bytes(raw_data[start_idx:stop_idx])
     elif field['format'] == 'dict':  # special case for attribute mapping
         return read_dict(raw_data[start_idx:stop_idx])
@@ -94,8 +94,8 @@ class PythNetworkClient:
         'agg.status': {'pos': 224, 'len': 4, 'format': '<I'},
     }
 
-    def __init__(self, solana: SolInteractor):
-        self._solana = solana
+    def __init__(self, trezoa: SolInteractor):
+        self._solana = trezoa
         self._price_account_dict: Dict[str, SolPubKey] = {}
 
     def parse_pyth_account_data(self, acct_addr: SolPubKey, acct_info_value: Optional[AccountInfo]) -> Optional[bytes]:

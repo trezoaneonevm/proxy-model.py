@@ -28,9 +28,9 @@ LOG = logging.getLogger(__name__)
 
 
 class OpResInit:
-    def __init__(self, config: Config, solana: SolInteractor):
+    def __init__(self, config: Config, trezoa: SolInteractor):
         self._config = config
-        self._solana = solana
+        self._solana = trezoa
 
     def init_resource(self, resource: OpResInfo):
         LOG.debug(f'Rechecking of accounts for resource {resource}')
@@ -77,10 +77,10 @@ class OpResInit:
 
         account_info = self._solana.get_account_info(solana_address)
         if account_info is not None:
-            LOG.debug(f'Use neon account {str(solana_address)}({str(resource.neon_address)}) for resource {resource}')
+            LOG.debug(f'Use trezoaneon account {str(solana_address)}({str(resource.neon_address)}) for resource {resource}')
             return
 
-        LOG.debug(f'Create neon account {str(solana_address)}({str(resource.neon_address)}) for resource {resource}')
+        LOG.debug(f'Create trezoaneon account {str(solana_address)}({str(resource.neon_address)}) for resource {resource}')
         stage = NeonCreateAccountTxStage(builder, resource.neon_address)
         self._execute_stage(stage, resource)
 

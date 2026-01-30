@@ -147,10 +147,10 @@ class Indexer:
             'min used block slot': self._neon_block_dict.min_block_slot,
 
             'processing ms': self._decoder_stat.processing_time_ms,
-            'processed solana blocks': self._decoder_stat.sol_block_cnt,
-            'corrupted neon blocks': self._decoder_stat.neon_corrupted_block_cnt,
-            'processed solana transactions': self._decoder_stat.sol_tx_meta_cnt,
-            'processed neon instructions': self._decoder_stat.sol_neon_ix_cnt,
+            'processed trezoa blocks': self._decoder_stat.sol_block_cnt,
+            'corrupted trezoaneon blocks': self._decoder_stat.neon_corrupted_block_cnt,
+            'processed trezoa transactions': self._decoder_stat.sol_tx_meta_cnt,
+            'processed trezoaneon instructions': self._decoder_stat.sol_neon_ix_cnt,
         }
         self._decoder_stat.reset()
 
@@ -363,7 +363,7 @@ class Indexer:
             LOG.debug(f'Move the min used slot from {self._db.min_used_slot} to {first_slot}')
             self._db.set_start_slot(first_slot)
 
-        # Skip history if it was cleaned by the Solana node
+        # Skip history if it was cleaned by the Trezoa node
         finalized_neon_block = self._neon_block_dict.finalized_neon_block
         if (finalized_neon_block is not None) and (first_slot > finalized_neon_block.block_slot):
             self._neon_block_dict.clear()

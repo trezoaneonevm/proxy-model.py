@@ -13,7 +13,7 @@ class TestDistributorContract(unittest.TestCase):
         self.proxy = Proxy()
         signer = self.proxy.create_signer_account()
         self.contract = self.proxy.compile_and_deploy_from_file(
-            signer, "./proxy/testing/solidity_contracts/NeonDistributor.sol"
+            signer, "./proxy/testing/solidity_contracts/NeonDistributor.trz"
         ).contract
 
     def test_distribute_tx_affects_multiple_accounts(self):

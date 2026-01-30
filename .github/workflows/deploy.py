@@ -59,7 +59,7 @@ NEON_TESTS_IMAGE = os.environ.get("NEON_TESTS_IMAGE")
 
 GH_ORG_NAME  = os.environ.get("GH_ORG_NAME")
 
-CONTAINERS = ['proxy', 'solana', 'neon_test_invoke_program_loader',
+CONTAINERS = ['proxy', 'trezoa', 'neon_test_invoke_program_loader',
               'dbcreation', 'faucet', 'gas_tank', 'indexer']
 
 docker_client = docker.APIClient()
@@ -100,27 +100,27 @@ def is_branch_exist(branch, repo):
 
 
 def update_neon_evm_tag_if_same_branch_exists(branch, neon_evm_tag):
-    if is_branch_exist(branch, "neon-evm"):
+    if is_branch_exist(branch, "trezoaneon-evm"):
         neon_evm_tag = branch.split('/')[-1]
         check_neon_evm_tag(neon_evm_tag)
     return neon_evm_tag
 
 def update_faucet_tag_if_same_branch_exists(branch, faucet_tag):
-    if is_branch_exist(branch, "neon-faucet"):
+    if is_branch_exist(branch, "trezoaneon-faucet"):
         faucet_tag = branch.split('/')[-1]
     print(f"faucet image tag: {faucet_tag}")
     return faucet_tag
 
 
 @cli.command(name="build_docker_image")
-@click.option('--neon_evm_tag', help="the neon evm_loader image tag that will be used for the build")
+@click.option('--neon_evm_tag', help="the trezoaneon evm_loader image tag that will be used for the build")
 @click.option('--proxy_tag', help="a tag to be generated for the proxy image")
 @click.option('--head_ref_branch')
 @click.option('--skip_pull', is_flag=True, default=False, help="skip pulling of docker images from the docker-hub")
 def build_docker_image(neon_evm_tag,  proxy_tag, head_ref_branch, skip_pull):
     neon_evm_tag = update_neon_evm_tag_if_same_branch_exists(head_ref_branch, neon_evm_tag)
     neon_evm_image = f'{DOCKERHUB_ORG_NAME}/evm_loader:{neon_evm_tag}'
-    click.echo(f"neon-evm image: {neon_evm_image}")
+    click.echo(f"trezoaneon-evm image: {neon_evm_image}")
     neon_test_invoke_program_image = f"{DOCKERHUB_ORG_NAME}/neon_test_invoke_program:develop"
     if not skip_pull:
         click.echo('pull docker images...')
@@ -280,7 +280,7 @@ def get_all_containers_logs():
     ssh_client.connect(hostname=solana_ip, username='root',
                        key_filename=ssh_key, timeout=120)
 
-    upload_remote_logs(ssh_client, "solana", artifact_logs)
+    upload_remote_logs(ssh_client, "trezoa", artifact_logs)
 
     ssh_client.connect(hostname=proxy_ip, username='root',
                        key_filename=ssh_key, timeout=120)
@@ -304,9 +304,9 @@ def upload_remote_logs(ssh_client, service, artifact_logs):
 
 
 @cli.command(name="deploy_check")
-@click.option('--proxy_tag', help="the neon proxy image tag")
-@click.option('--neon_evm_tag', help="the neon evm_loader image tag")
-@click.option('--faucet_tag', help="the neon faucet image tag")
+@click.option('--proxy_tag', help="the trezoaneon proxy image tag")
+@click.option('--neon_evm_tag', help="the trezoaneon evm_loader image tag")
+@click.option('--faucet_tag', help="the trezoaneon faucet image tag")
 @click.option('--head_ref_branch')
 @click.option('--github_ref_name')
 @click.option('--skip_uniswap', is_flag=True, show_default=True, default=False, help="flag for skipping uniswap tests")
@@ -384,7 +384,7 @@ def run_test(project_name, file_name):
 
 
 @cli.command(name="dump_apps_logs")
-@click.option('--proxy_tag', help="the neon proxy image tag")
+@click.option('--proxy_tag', help="the trezoaneon proxy image tag")
 def dump_apps_logs(proxy_tag):
     for container in [f"{proxy_tag}_{item}_1" for item in CONTAINERS]:
         dump_docker_logs(container)
@@ -400,7 +400,7 @@ def dump_docker_logs(container):
 
 
 @cli.command(name="stop_containers")
-@click.option('--proxy_tag', help="the neon proxy image tag")
+@click.option('--proxy_tag', help="the trezoaneon proxy image tag")
 def stop_containers(proxy_tag):
     cleanup_docker(proxy_tag)
 
@@ -466,7 +466,7 @@ def run_uniswap_test(project_name):
 
 
 @cli.command(name="trigger_dapps_tests", help="Run dapps tests workflow")
-@click.option("--solana_ip", help="solana ip")
+@click.option("--solana_ip", help="trezoa ip")
 @click.option("--proxy_ip", help="proxy ip")
 @click.option('--pr_url_for_report', default="", help="Url to send the report as comment for PR")
 @click.option('--token', help="github token")
@@ -476,7 +476,7 @@ def trigger_dapps_tests(solana_ip, proxy_ip, pr_url_for_report, token, test_set)
 
     runs_before = github.get_dapps_runs_list()
     runs_count_before = github.get_dapps_runs_count()
-    proxy_url = f"http://{proxy_ip}:9090/solana"
+    proxy_url = f"http://{proxy_ip}:9090/trezoa"
     solana_url = f"http://{solana_ip}:8899/"
     faucet_url = f"http://{proxy_ip}:3333/"
 

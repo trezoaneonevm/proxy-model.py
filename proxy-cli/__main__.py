@@ -4,11 +4,11 @@ import sys
 from .account import AccountHandler
 from .info import InfoHandler
 from .holder import HolderHandler
-from .neon import NeonHandler
+from .trezoaneon import NeonHandler
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Client command line utility for Neon Proxy.')
+    parser = argparse.ArgumentParser(description='Client command line utility for Trezoaneon Proxy.')
     subparsers = parser.add_subparsers(title='command', dest='command', description='valid commands')
 
     account_handler = AccountHandler.init_args_parser(subparsers)
@@ -29,7 +29,7 @@ if __name__ == '__main__':
             holder_handler.execute(args)
     elif args.command == neon_handler.command:
         if args.subcommand == 'list':
-            args.subcommand = 'neon-accounts'
+            args.subcommand = 'trezoaneon-accounts'
             info_handler.execute(args)
         else:
             neon_handler.execute(args)

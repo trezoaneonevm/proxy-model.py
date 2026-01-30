@@ -1,6 +1,6 @@
 #!/bin/bash
 
-HAS_BLOCK=`curl --location --request POST 'http://proxy:9090/solana' \
+HAS_BLOCK=`curl --location --request POST 'http://proxy:9090/trezoa' \
 --header 'Content-Type: application/json' \
 --data-raw '{"jsonrpc":"2.0", "method":"eth_blockNumber", "params":[], "id":1 }' 2> /dev/null | grep -cF '"result"'`
 

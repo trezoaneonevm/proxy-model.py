@@ -9,11 +9,11 @@ from ..neon_core_api.neon_core_api_client import NeonCoreApiClient
 class MPExecutorBaseTask:
     def __init__(
         self, config: Config,
-        solana: SolInteractor,
+        trezoa: SolInteractor,
         core_api_client: NeonCoreApiClient,
         stat_client: ProxyStatClient
     ):
         self._config = config
-        self._solana = solana
+        self._solana = trezoa
         self._core_api_client = core_api_client
         self._stat_client = stat_client
